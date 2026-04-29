@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANK — Developer Portfolio</title>
+  <meta name="description" content="ANK — Full-Stack Developer crafting premium digital experiences. Creator of NexusHub." />
+  <meta name="theme-color" content="#0A0A0A" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/SplitText.min.js"></script>
+
+  <!-- Lenis smooth scroll -->
+  <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            ink: '#0A0A0A',
+            surface: '#111111',
+            panel: '#161616',
+            border: '#222222',
+            muted: '#888888',
+            accent: '#4F8EF7',
+            accentDim: '#1D3A6B',
+            nexus: '#5865F2',
+            nexusDim: '#1E2259',
+          },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    /* ===================== BASE ===================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --grain-opacity: 0.035;
+      --glow-accent: rgba(79, 142, 247, 0.15);
+      --glow-nexus: rgba(88, 101, 242, 0.18);
+    }
+
+    html { scroll-behavior: auto; }
+
+    body {
+      background: #0A0A0A;
+      color: #E8E8E8;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    ::selection { background: rgba(79,142,247,0.25); color: #fff; }
+
+    /* ===================== SCROLLBAR ===================== */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #0A0A0A; }
+    ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4F8EF7; }
+
+    /* ===================== CURSOR ===================== */
+    #cursor-dot {
+      position: fixed; width: 8px; height: 8px;
+      background: #fff; border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, background 0.2s;
+    }
+    #cursor-ring {
+      position: fixed; width: 36px; height: 36px;
+      border: 1.5px solid rgba(79,142,247,0.6);
+      border-radius: 50%; pointer-events: none; z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease, transform 0.08s ease;
+    }
+    body.cursor-hover #cursor-dot { width: 12px; height: 12px; background: #4F8EF7; }
+    body.cursor-hover #cursor-ring { width: 56px; height: 56px; border-color: rgba(79,142,247,0.4); }
+
+    /* ===================== GRAIN OVERLAY ===================== */
+    #grain {
+      position: fixed; inset: -50%; width: 200%; height: 200%;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      opacity: var(--grain-opacity); pointer-events: none;
+      z-index: 9990; animation: grainAnim 0.5s steps(2) infinite;
+    }
+    @keyframes grainAnim {
+      0% { transform: translate(0,0); }
+      25% { transform: translate(-2%,-1%); }
+      50% { transform: translate(1%,2%); }
+      75% { transform: translate(-1%,1%); }
+      100% { transform: translate(0,0); }
+    }
+
+    /* ===================== NAVIGATION ===================== */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 0 2rem; height: 64px; display: flex; align-items: center;
+      transition: background 0.4s ease, backdrop-filter 0.4s ease, border-bottom 0.4s;
+    }
+    #navbar.scrolled {
+      background: rgba(10,10,10,0.85);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav-link {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem; font-weight: 400; letter-spacing: 0.01em;
+      color: #888; transition: color 0.2s;
+      position: relative;
+    }
+    .nav-link::after {
+      content: ''; position: absolute; bottom: -2px; left: 0;
+      width: 0; height: 1px; background: #4F8EF7;
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover { color: #fff; }
+    .nav-link:hover::after { width: 100%; }
+
+    /* ===================== HERO ===================== */
+    #hero {
+      min-height: 100vh; display: flex; align-items: center;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg-orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(120px); pointer-events: none;
+    }
+    .orb-1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(79,142,247,0.12) 0%, transparent 70%);
+      top: -100px; left: -200px;
+    }
+    .orb-2 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(88,101,242,0.10) 0%, transparent 70%);
+      bottom: -100px; right: -150px;
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 20%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(79,142,247,0.08); border: 1px solid rgba(79,142,247,0.2);
+      border-radius: 100px; padding: 6px 16px;
+      font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: #4F8EF7; font-weight: 500;
+    }
+    .hero-eyebrow::before {
+      content: ''; width: 6px; height: 6px; background: #4F8EF7;
+      border-radius: 50%; animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .hero-name {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(5rem, 18vw, 14rem);
+      font-weight: 800; line-height: 0.9;
+      letter-spacing: -0.04em;
+      background: linear-gradient(135deg, #ffffff 0%, #888888 60%, #444444 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-tagline {
+      font-size: clamp(1rem, 2.5vw, 1.375rem);
+      color: #666; font-weight: 300; letter-spacing: -0.01em;
+      max-width: 480px; line-height: 1.5;
+    }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #4F8EF7; color: #fff;
+      padding: 14px 28px; border-radius: 100px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500;
+      letter-spacing: -0.01em; transition: all 0.25s ease;
+      border: none; cursor: none; text-decoration: none;
+      position: relative; overflow: hidden;
+    }
+    .btn-primary::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+      opacity: 0; transition: opacity 0.25s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(79,142,247,0.35); }
+    .btn-primary:hover::before { opacity: 1; }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent; color: #E8E8E8;
+      padding: 13px 28px; border-radius: 100px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500;
+      border: 1px solid rgba(255,255,255,0.12); cursor: none; text-decoration: none;
+      transition: all 0.25s ease;
+    }
+    .btn-ghost:hover {
+      background: rgba(255,255,255,0.06);
+      border-color: rgba(255,255,255,0.2);
+      transform: translateY(-2px);
+    }
+
+    .btn-nexus {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #5865F2; color: #fff;
+      padding: 14px 28px; border-radius: 100px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500;
+      border: none; cursor: none; text-decoration: none;
+      transition: all 0.25s ease; position: relative; overflow: hidden;
+    }
+    .btn-nexus:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(88,101,242,0.4); }
+
+    /* ===================== SECTIONS ===================== */
+    .section-label {
+      font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: #4F8EF7; font-weight: 600; font-family: 'DM Sans', sans-serif;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700; letter-spacing: -0.03em; line-height: 1.1;
+      color: #fff;
+    }
+
+    /* ===================== ABOUT ===================== */
+    .about-card {
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px; padding: 28px 24px;
+      backdrop-filter: blur(8px);
+      transition: border-color 0.3s, background 0.3s;
+    }
+    .about-card:hover {
+      border-color: rgba(79,142,247,0.2);
+      background: rgba(255,255,255,0.04);
+    }
+    .about-stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.5rem; font-weight: 800;
+      color: #fff; letter-spacing: -0.04em;
+    }
+    .about-stat-label { font-size: 0.8rem; color: #555; letter-spacing: 0.05em; text-transform: uppercase; }
+
+    /* ===================== PROJECTS ===================== */
+    .project-card {
+      background: #111111; border: 1px solid #1e1e1e;
+      border-radius: 24px; overflow: hidden;
+      transition: transform 0.4s ease, border-color 0.3s, box-shadow 0.4s;
+      position: relative;
+    }
+    .project-card:hover { transform: translateY(-6px); border-color: rgba(255,255,255,0.08); }
+    .project-card.featured { border-color: rgba(88,101,242,0.25); }
+    .project-card.featured:hover {
+      box-shadow: 0 24px 80px rgba(88,101,242,0.15);
+      border-color: rgba(88,101,242,0.4);
+    }
+
+    .project-img-placeholder {
+      width: 100%; height: 260px;
+      background: linear-gradient(135deg, #0f1225 0%, #131525 50%, #0d1030 100%);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .project-img-placeholder::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 50%, rgba(88,101,242,0.2) 0%, transparent 70%);
+    }
+    .project-img-placeholder.placeholder-2 {
+      background: linear-gradient(135deg, #0f1a12 0%, #111f14 50%, #0d1510 100%);
+    }
+    .project-img-placeholder.placeholder-2::before {
+      background: radial-gradient(ellipse at 50% 50%, rgba(52,211,153,0.15) 0%, transparent 70%);
+    }
+    .project-img-placeholder.placeholder-3 {
+      background: linear-gradient(135deg, #1a0f0f 0%, #1f1111 50%, #150d0d 100%);
+    }
+    .project-img-placeholder.placeholder-3::before {
+      background: radial-gradient(ellipse at 50% 50%, rgba(251,113,133,0.15) 0%, transparent 70%);
+    }
+    .project-img-placeholder.placeholder-4 {
+      background: linear-gradient(135deg, #1a150f 0%, #1f1a11 50%, #15120d 100%);
+    }
+    .project-img-placeholder.placeholder-4::before {
+      background: radial-gradient(ellipse at 50% 50%, rgba(251,191,36,0.12) 0%, transparent 70%);
+    }
+
+    .project-tag {
+      display: inline-flex; align-items: center;
+      font-size: 0.7rem; font-weight: 500; letter-spacing: 0.05em;
+      padding: 4px 10px; border-radius: 100px;
+      text-transform: uppercase;
+    }
+    .tag-nexus { background: rgba(88,101,242,0.15); color: #818cf8; border: 1px solid rgba(88,101,242,0.25); }
+    .tag-blue { background: rgba(79,142,247,0.12); color: #60a5fa; border: 1px solid rgba(79,142,247,0.2); }
+    .tag-green { background: rgba(52,211,153,0.1); color: #34d399; border: 1px solid rgba(52,211,153,0.2); }
+    .tag-red { background: rgba(251,113,133,0.1); color: #fb7185; border: 1px solid rgba(251,113,133,0.2); }
+    .tag-yellow { background: rgba(251,191,36,0.1); color: #fbbf24; border: 1px solid rgba(251,191,36,0.2); }
+
+    /* ===================== SKILLS ===================== */
+    .skill-item {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      padding: 24px 16px; border-radius: 18px;
+      background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.05);
+      transition: all 0.3s ease; cursor: default;
+    }
+    .skill-item:hover {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(79,142,247,0.2);
+      transform: translateY(-4px);
+    }
+    .skill-icon {
+      width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.75rem; filter: grayscale(40%);
+      transition: filter 0.3s, transform 0.3s;
+    }
+    .skill-item:hover .skill-icon { filter: grayscale(0%); transform: scale(1.1); }
+    .skill-name { font-size: 0.75rem; color: #666; letter-spacing: 0.04em; text-align: center; }
+    .skill-item:hover .skill-name { color: #999; }
+
+    /* ===================== TIMELINE ===================== */
+    .timeline-item { position: relative; padding-left: 40px; }
+    .timeline-item::before {
+      content: ''; position: absolute; left: 10px; top: 8px;
+      width: 1px; height: calc(100% + 32px);
+      background: linear-gradient(to bottom, rgba(79,142,247,0.4), transparent);
+    }
+    .timeline-item:last-child::before { display: none; }
+    .timeline-dot {
+      position: absolute; left: 5px; top: 7px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #4F8EF7; border: 2px solid #0A0A0A;
+      box-shadow: 0 0 12px rgba(79,142,247,0.5);
+    }
+    .timeline-date { font-size: 0.75rem; color: #4F8EF7; letter-spacing: 0.06em; font-weight: 500; }
+    .timeline-title { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 600; color: #fff; }
+    .timeline-company { font-size: 0.85rem; color: #666; }
+    .timeline-desc { font-size: 0.875rem; color: #555; line-height: 1.6; margin-top: 8px; }
+
+    /* ===================== CONTACT ===================== */
+    .contact-link {
+      display: flex; align-items: center; gap: 16px;
+      padding: 20px 24px; border-radius: 16px;
+      background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.06);
+      text-decoration: none; transition: all 0.3s;
+    }
+    .contact-link:hover {
+      background: rgba(255,255,255,0.045);
+      border-color: rgba(79,142,247,0.2);
+      transform: translateX(4px);
+    }
+    .contact-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem; flex-shrink: 0;
+    }
+
+    /* ===================== NEXUS FEATURED ===================== */
+    .nexus-featured {
+      background: linear-gradient(135deg, #0d0f2a 0%, #0f1230 50%, #0a0d22 100%);
+      border: 1px solid rgba(88,101,242,0.25);
+      border-radius: 28px; overflow: hidden;
+      position: relative;
+    }
+    .nexus-featured::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 30% 40%, rgba(88,101,242,0.12) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .nexus-preview {
+      background: linear-gradient(180deg, #12162e 0%, #0d1025 100%);
+      border: 1px solid rgba(88,101,242,0.2);
+      border-radius: 16px; overflow: hidden;
+      aspect-ratio: 16/9; position: relative;
+    }
+    .nexus-preview-inner {
+      width: 100%; height: 100%;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='225'%3E%3Crect fill='%230d1025' width='400' height='225'/%3E%3C!-- Discord sidebar --%3E%3Crect x='0' y='0' width='60' height='225' fill='%230b0e1e'/%3E%3Ccircle cx='30' cy='30' r='18' fill='%235865F2'/%3E%3Ctext x='30' y='36' text-anchor='middle' fill='white' font-size='14' font-weight='bold'%3EN%3C/text%3E%3Ccircle cx='30' cy='70' r='14' fill='%23232634'/%3E%3Ccircle cx='30' cy='100' r='14' fill='%23232634'/%3E%3C!-- Channels sidebar --%3E%3Crect x='60' y='0' width='90' height='225' fill='%230f1228'/%3E%3Ctext x='75' y='30' fill='%23666a8e' font-size='7' font-weight='bold'%3ENEXUSHUB%3C/text%3E%3Ctext x='68' y='55' fill='%235865F2' font-size='8'%3E# general%3C/text%3E%3Ctext x='68' y='72' fill='%23444770' font-size='8'%3E# announcements%3C/text%3E%3Ctext x='68' y='89' fill='%23444770' font-size='8'%3E# dev-chat%3C/text%3E%3Ctext x='68' y='106' fill='%23444770' font-size='8'%3E# showcase%3C/text%3E%3Ctext x='68' y='130' fill='%23666a8e' font-size='7' font-weight='bold'%3EVOICE%3C/text%3E%3Ctext x='68' y='147' fill='%23444770' font-size='8'%3E🔊 Lounge%3C/text%3E%3C!-- Main area --%3E%3Crect x='150' y='0' width='250' height='225' fill='%230d1025'/%3E%3Crect x='165' y='45' width='200' height='28' rx='8' fill='%23151929'/%3E%3Ccircle cx='180' cy='59' r='10' fill='%235865F2'/%3E%3Ctext x='180' y='63' text-anchor='middle' fill='white' font-size='8' font-weight='bold'%3EA%3C/text%3E%3Ctext x='195' y='56' fill='%23c4c8f2' font-size='8' font-weight='bold'%3EANK%3C/text%3E%3Ctext x='195' y='68' fill='%23888' font-size='7'%3EWelcome to NexusHub!%3C/text%3E%3Crect x='165' y='82' width='180' height='28' rx='8' fill='%23151929'/%3E%3Ccircle cx='180' cy='96' r='10' fill='%23ed4245'/%3E%3Ctext x='180' y='100' text-anchor='middle' fill='white' font-size='8'%3EM%3C/text%3E%3Ctext x='195' y='93' fill='%23c4c8f2' font-size='8' font-weight='bold'%3EMember%3C/text%3E%3Ctext x='195' y='105' fill='%23888' font-size='7'%3ECool community!%3C/text%3E%3Crect x='165' y='175' width='195' height='30' rx='8' fill='%23151929'/%3E%3Ctext x='178' y='195' fill='%23555' font-size='7'%3EMessage #general...%3C/text%3E%3C/svg%3E");
+      background-size: cover;
+    }
+
+    /* ===================== ADMIN MODAL ===================== */
+    #admin-modal, #edit-overlay {
+      display: none; position: fixed; inset: 0; z-index: 9000;
+      align-items: center; justify-content: center;
+    }
+    #admin-modal.open, #edit-overlay.open { display: flex; }
+    .modal-backdrop {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(12px);
+    }
+    .modal-box {
+      position: relative; z-index: 1;
+      background: #111111; border: 1px solid #2a2a2a;
+      border-radius: 20px; padding: 40px; width: 90%; max-width: 400px;
+      box-shadow: 0 40px 120px rgba(0,0,0,0.8);
+    }
+    .modal-title { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 700; color: #fff; }
+    .modal-input {
+      width: 100%; background: #1a1a1a; border: 1px solid #2a2a2a;
+      border-radius: 10px; padding: 12px 16px; color: #fff;
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+      outline: none; transition: border-color 0.2s;
+    }
+    .modal-input:focus { border-color: #4F8EF7; }
+    .modal-error { color: #fb7185; font-size: 0.8rem; display: none; }
+    .modal-error.show { display: block; }
+
+    /* ===================== EDIT MODE ===================== */
+    #edit-overlay { align-items: flex-end; justify-content: center; padding-bottom: 24px; }
+    .edit-bar {
+      position: relative; z-index: 1;
+      background: rgba(17,17,17,0.95); border: 1px solid #2a2a2a;
+      border-radius: 16px; padding: 16px 24px;
+      display: flex; align-items: center; gap: 12px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      width: 90%; max-width: 600px;
+    }
+    .edit-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.25);
+      border-radius: 100px; padding: 4px 12px;
+      font-size: 0.72rem; color: #fbbf24; font-weight: 600; letter-spacing: 0.08em;
+    }
+    .edit-badge::before {
+      content: ''; width: 6px; height: 6px; background: #fbbf24; border-radius: 50%;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    [contenteditable="true"] {
+      outline: 2px dashed rgba(251,191,36,0.3) !important;
+      border-radius: 4px; cursor: text !important;
+      transition: outline 0.2s;
+    }
+    [contenteditable="true"]:focus { outline: 2px solid rgba(251,191,36,0.6) !important; }
+
+    /* ===================== SCROLL REVEAL ===================== */
+    .reveal { opacity: 0; transform: translateY(30px); }
+
+    /* ===================== MISC ===================== */
+    .divider { height: 1px; background: linear-gradient(to right, transparent, rgba(255,255,255,0.06), transparent); }
+
+    .admin-btn {
+      position: fixed; top: 50%; right: 0; transform: translateY(-50%) rotate(-90deg) translateX(50%);
+      transform-origin: right center;
+      background: rgba(17,17,17,0.9); border: 1px solid #2a2a2a;
+      color: #555; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 6px 14px; border-radius: 100px 100px 0 0; cursor: none;
+      transition: color 0.2s, border-color 0.2s; z-index: 990;
+      backdrop-filter: blur(8px);
+    }
+    .admin-btn:hover { color: #888; border-color: #444; }
+
+    /* ===================== FOOTER ===================== */
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.04);
+      background: #0A0A0A;
+    }
+
+    /* ===================== RESPONSIVE ===================== */
+    @media (max-width: 768px) {
+      body { cursor: auto; }
+      #cursor-dot, #cursor-ring { display: none; }
+      .hero-name { font-size: clamp(4rem, 22vw, 6rem); }
+      #mobile-menu { display: flex; }
+      #desktop-nav { display: none; }
+      .admin-btn { display: none; }
+    }
+    @media (min-width: 769px) {
+      #mobile-menu-toggle { display: none; }
+      #mobile-menu { display: none; }
+    }
+
+    #mobile-menu {
+      position: fixed; inset: 0; z-index: 950;
+      background: rgba(10,10,10,0.98); backdrop-filter: blur(20px);
+      flex-direction: column; align-items: center; justify-content: center;
+      gap: 32px; display: none;
+    }
+    #mobile-menu.open { display: flex; }
+    .mobile-nav-link {
+      font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 700;
+      color: #888; text-decoration: none; transition: color 0.2s;
+    }
+    .mobile-nav-link:hover { color: #fff; }
+
+    .nexus-browser-bar {
+      background: #1a1d2e; padding: 10px 16px;
+      display: flex; align-items: center; gap: 8px;
+      border-bottom: 1px solid rgba(88,101,242,0.15);
+    }
+    .browser-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .browser-url {
+      flex: 1; background: #0d0f1e; border-radius: 6px; padding: 4px 12px;
+      font-size: 0.7rem; color: #666; font-family: 'DM Mono', monospace;
+    }
+  </style>
+</head>
+<body class="bg-ink text-gray-200">
+
+  <!-- Grain Overlay -->
+  <div id="grain"></div>
+
+  <!-- Custom Cursor -->
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- ===== NAVIGATION ===== -->
+  <nav id="navbar">
+    <div class="w-full max-w-7xl mx-auto flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#hero" class="font-display font-extrabold text-xl text-white tracking-tight" style="letter-spacing:-0.04em" data-hover>
+        ANK<span style="color:#4F8EF7">.</span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <div id="desktop-nav" class="flex items-center gap-8">
+        <a href="#about" class="nav-link" data-hover>About</a>
+        <a href="#projects" class="nav-link" data-hover>Projects</a>
+        <a href="#skills" class="nav-link" data-hover>Skills</a>
+        <a href="#experience" class="nav-link" data-hover>Parcours</a>
+        <a href="#contact" class="nav-link" data-hover>Contact</a>
+        <a href="https://discord.gg/mm6DKK2jak" target="_blank" rel="noopener" class="btn-nexus text-sm" data-hover style="padding:10px 20px">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.101 18.08.114 18.102.134 18.115a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+          NexusHub
+        </a>
+      </div>
+
+      <!-- Mobile Toggle -->
+      <button id="mobile-menu-toggle" class="text-gray-400 hover:text-white p-2 transition-colors" onclick="toggleMobileMenu()" data-hover>
+        <svg id="menu-icon" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu">
+    <button onclick="toggleMobileMenu()" class="absolute top-6 right-6 text-gray-500 hover:text-white transition-colors">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+    <a href="#about" class="mobile-nav-link" onclick="toggleMobileMenu()">About</a>
+    <a href="#projects" class="mobile-nav-link" onclick="toggleMobileMenu()">Projects</a>
+    <a href="#skills" class="mobile-nav-link" onclick="toggleMobileMenu()">Skills</a>
+    <a href="#experience" class="mobile-nav-link" onclick="toggleMobileMenu()">Parcours</a>
+    <a href="#contact" class="mobile-nav-link" onclick="toggleMobileMenu()">Contact</a>
+    <a href="https://discord.gg/mm6DKK2jak" target="_blank" rel="noopener" class="btn-nexus mt-4" onclick="toggleMobileMenu()">
+      Rejoindre NexusHub
+    </a>
+  </div>
+
+  <!-- ===== ADMIN BUTTON ===== -->
+  <button class="admin-btn" onclick="openAdminModal()" data-hover>⚙ Admin</button>
+
+  <!-- ===== HERO ===== -->
+  <section id="hero" class="px-6 md:px-12">
+    <div class="hero-bg-orb orb-1"></div>
+    <div class="hero-bg-orb orb-2"></div>
+    <div class="hero-grid"></div>
+
+    <div class="max-w-7xl mx-auto w-full pt-24 pb-16">
+      <div class="max-w-4xl">
+        <!-- Eyebrow -->
+        <div class="hero-eyebrow mb-8 inline-flex" id="hero-eyebrow">
+          <span>Full-Stack Developer</span>
+        </div>
+
+        <!-- Name -->
+        <h1 class="hero-name mb-6" id="hero-name">ANK</h1>
+
+        <!-- Tagline -->
+        <p class="hero-tagline mb-10" id="hero-tagline" data-editable>
+          Crafting digital experiences<br/>that <em style="color:#4F8EF7;font-style:normal">push boundaries</em> — one commit at a time.
+        </p>
+
+        <!-- CTAs -->
+        <div class="flex flex-wrap gap-4" id="hero-ctas">
+          <a href="#projects" class="btn-primary" data-hover>
+            <span>Voir mes projets</span>
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </a>
+          <a href="https://nexushub-site-front.vercel.app/index.html" target="_blank" rel="noopener" class="btn-nexus" data-hover>
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.101 18.08.114 18.102.134 18.115a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+            Rejoindre NexusHub
+          </a>
+          <a href="#about" class="btn-ghost" data-hover>À propos</a>
+        </div>
+
+        <!-- Scroll hint -->
+        <div class="mt-16 flex items-center gap-3 text-gray-600" id="scroll-hint">
+          <div class="flex flex-col gap-1">
+            <div class="w-px h-8 bg-gradient-to-b from-transparent to-gray-600 mx-auto" style="animation: scrollLine 2s ease-in-out infinite"></div>
+          </div>
+          <span class="text-xs tracking-widest uppercase">Scroll</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    @keyframes scrollLine { 0%,100%{opacity:0;transform:scaleY(0);transform-origin:top} 50%{opacity:1;transform:scaleY(1)} }
+  </style>
+
+  <!-- ===== ABOUT ===== -->
+  <section id="about" class="py-32 px-6 md:px-12">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid md:grid-cols-2 gap-16 items-start">
+
+        <!-- Left: Text -->
+        <div class="reveal">
+          <div class="section-label mb-4">À propos</div>
+          <h2 class="section-title mb-6" data-editable>Je construis des expériences numériques qui durent.</h2>
+          <p class="text-gray-500 leading-relaxed mb-5 text-base" data-editable>
+            Développeur full-stack passionné par les interfaces modernes, les bots Discord et les architectures web scalables. Je transforme des idées en produits réels, avec un souci constant du détail et de la performance.
+          </p>
+          <p class="text-gray-500 leading-relaxed text-base" data-editable>
+           
+          </p>
+
+          <div class="mt-8 flex flex-wrap gap-3">
+            <span class="project-tag tag-blue">Full-Stack</span>
+            <span class="project-tag tag-nexus">Discord.js</span>
+            <span class="project-tag tag-green">Node.js</span>
+            <span class="project-tag tag-yellow">Next.js</span>
+          </div>
+        </div>
+
+        <!-- Right: Stats -->
+        <div class="reveal grid grid-cols-2 gap-4">
+          <div class="about-card">
+            <div class="about-stat-num" data-editable>3+</div>
+            <div class="about-stat-label mt-1">Années d'expérience</div>
+          </div>
+          <div class="about-card">
+            <div class="about-stat-num" data-editable>10+</div>
+            <div class="about-stat-label mt-1">Projets réalisés</div>
+          </div>
+          <div class="about-card">
+            <div class="about-stat-num" data-editable">30+</div>
+            <div class="about-stat-label mt-1">Membres NexusHub</div>
+          </div>
+          <div class="about-card" style="background: rgba(88,101,242,0.06); border-color: rgba(88,101,242,0.15)">
+            <div class="about-stat-num" style="color:#818cf8" data-editable>∞</div>
+            <div class="about-stat-label mt-1">Lignes de code</div>
+          </div>
+
+          <!-- Fun fact card -->
+          <div class="about-card col-span-2" style="background:rgba(79,142,247,0.04); border-color:rgba(79,142,247,0.12)">
+            <div class="text-xs uppercase tracking-widest text-blue-400 mb-2 font-medium">Currently Building</div>
+            <div class="text-white font-semibold" style="font-family:'Syne',sans-serif" data-editable>NexusHub — La communauté Discord réinventée</div>
+            <div class="text-gray-600 text-sm mt-1" data-editable>OAuth2 · Real-time stats · Bot intégré</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider mx-12"></div>
+
+  <!-- ===== PROJECTS ===== -->
+  <section id="projects" class="py-32 px-6 md:px-12">
+    <div class="max-w-7xl mx-auto">
+
+      <div class="reveal mb-16">
+        <div class="section-label mb-4">Projets</div>
+        <div class="flex items-end justify-between flex-wrap gap-4">
+          <h2 class="section-title">Ce que j'ai construit.</h2>
+          <p class="text-gray-600 text-sm max-w-xs" data-editable>Des projets qui résolvent de vrais problèmes, avec du soin dans chaque détail.</p>
+        </div>
+      </div>
+
+      <!-- FEATURED: NexusHub -->
+      <div class="nexus-featured mb-8 reveal" id="nexushub-card">
+        <div class="grid md:grid-cols-2 gap-0">
+          <!-- Info -->
+          <div class="p-10 md:p-14 flex flex-col justify-center">
+            <div class="flex items-center gap-3 mb-6">
+              <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:rgba(88,101,242,0.2);border:1px solid rgba(88,101,242,0.3)">
+                <svg width="24" height="24" fill="#5865F2" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.101 18.08.114 18.102.134 18.115a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+              </div>
+              <div>
+                <div class="text-xs text-indigo-400 font-semibold uppercase tracking-widest">Featured Project</div>
+                <h3 class="font-display font-bold text-2xl text-white" style="font-family:'Syne',sans-serif" data-editable>NexusHub</h3>
+              </div>
+            </div>
+
+            <p class="text-gray-400 leading-relaxed mb-6 text-sm" data-editable>
+              Une communauté Discord réinventée — avec connexion OAuth2, membres en temps réel, statistiques via bot, et une interface web moderne. Plus qu'un serveur, c'est une expérience.
+            </p>
+
+            <div class="flex flex-wrap gap-2 mb-8">
+              <span class="project-tag tag-nexus">Discord.js</span>
+              <span class="project-tag tag-blue">OAuth2</span>
+              <span class="project-tag tag-green">Node.js</span>
+              <span class="project-tag tag-yellow">Real-time</span>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+              <a href="https://nexushub-site-front.vercel.app/index.html" target="_blank" rel="noopener" class="btn-nexus text-sm" data-hover style="padding:12px 22px" data-editable-href>
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                Visiter le site
+              </a>
+              <a href="https://discord.gg/mm6DKK2jak" target="_blank" rel="noopener" class="btn-ghost text-sm" data-hover style="padding:11px 22px" data-editable-href>
+                Rejoindre le Discord
+              </a>
+            </div>
+          </div>
+
+          <!-- Preview -->
+          <div class="p-8 flex items-center justify-center">
+            <div class="nexus-preview w-full" style="max-width:480px">
+              <div class="nexus-browser-bar">
+                <div class="browser-dot" style="background:#ff5f57"></div>
+                <div class="browser-dot" style="background:#ffbd2e"></div>
+                <div class="browser-dot" style="background:#28c840"></div>
+                <div class="browser-url">nexushub-site-front.vercel.app</div>
+              </div>
+              <div class="nexus-preview-inner" style="height:220px">
+                <!-- SVG Discord UI mockup is embedded via CSS background -->
+                <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:20px">
+                  <div style="text-align:center">
+                    <div style="width:72px;height:72px;background:rgba(88,101,242,0.2);border:1px solid rgba(88,101,242,0.3);border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+                      <svg width="36" height="36" fill="#5865F2" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.101 18.08.114 18.102.134 18.115a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+                    </div>
+                    <div style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:#fff;letter-spacing:-0.03em">NexusHub</div>
+                    <div style="font-size:0.75rem;color:#5865F2;margin-top:6px">Communauté Discord réinventée</div>
+                    <div style="display:flex;gap:16px;justify-content:center;margin-top:16px">
+                      <div style="text-align:center">
+                        <div style="font-size:1.1rem;font-weight:700;color:#fff;font-family:'Syne',sans-serif">500+</div>
+                        <div style="font-size:0.65rem;color:#555;text-transform:uppercase;letter-spacing:0.08em">Membres</div>
+                      </div>
+                      <div style="width:1px;background:#222"></div>
+                      <div style="text-align:center">
+                        <div style="font-size:1.1rem;font-weight:700;color:#fff;font-family:'Syne',sans-serif">24/7</div>
+                        <div style="font-size:0.65rem;color:#555;text-transform:uppercase;letter-spacing:0.08em">Online</div>
+                      </div>
+                      <div style="width:1px;background:#222"></div>
+                      <div style="text-align:center">
+                        <div style="font-size:1.1rem;font-weight:700;color:#5865F2;font-family:'Syne',sans-serif">Live</div>
+                        <div style="font-size:0.65rem;color:#555;text-transform:uppercase;letter-spacing:0.08em">Stats</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Other Projects Grid -->
+      <div class="grid md:grid-cols-3 gap-5" id="projects-grid">
+
+        <!-- Project 2 -->
+        <div class="project-card reveal" data-project="2">
+          <div class="project-img-placeholder placeholder-2">
+            <div style="text-align:center;z-index:1;position:relative">
+              <div style="font-size:2.5rem;margin-bottom:8px">🌐</div>
+              <div style="font-size:0.7rem;color:#34d399;letter-spacing:0.1em;text-transform:uppercase">Placeholder</div>
+            </div>
+          </div>
+          <div class="p-7">
+            <div class="flex items-start justify-between mb-3">
+              <span class="project-tag tag-green" data-editable>Web App</span>
+              <a href="#" class="text-gray-600 hover:text-white transition-colors" data-editable-href>
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              </a>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white mb-2" style="font-family:'Syne',sans-serif" data-editable>Nexus Hub Web. [Placeholder]</h3>
+            <p class="text-gray-600 text-sm leading-relaxed" data-editable>Website connecté avec une API RESTful pour gérer les données en temps réel.</p>
+            <div class="flex gap-2 mt-4 flex-wrap">
+              <span class="project-tag tag-green" data-editable>React</span>
+              <span class="project-tag tag-blue" data-editable>API</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 3 -->
+        <div class="project-card reveal" data-project="3">
+          <div class="project-img-placeholder placeholder-3">
+            <div style="text-align:center;z-index:1;position:relative">
+              <div style="font-size:2.5rem;margin-bottom:8px">🤖</div>
+              <div style="font-size:0.7rem;color:#fb7185;letter-spacing:0.1em;text-transform:uppercase">Placeholder</div>
+            </div>
+          </div>
+          <div class="p-7">
+            <div class="flex items-start justify-between mb-3">
+              <span class="project-tag tag-red" data-editable>Bot Discord</span>
+              <a href="#" class="text-gray-600 hover:text-white transition-colors" data-editable-href>
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              </a>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white mb-2" style="font-family:'Syne',sans-serif" data-editable>Bot Discord Nexus [Placeholder]</h3>
+            <p class="text-gray-600 text-sm leading-relaxed" data-editable>Bot Discord avec commandes slash, modération auto, et système de niveaux.</p>
+            <div class="flex gap-2 mt-4 flex-wrap">
+              <span class="project-tag tag-nexus" data-editable>Discord.js</span>
+              <span class="project-tag tag-red" data-editable>Node.js</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project 4 -->
+        <div class="project-card reveal" data-project="4">
+          <div class="project-img-placeholder placeholder-4">
+            <div style="text-align:center;z-index:1;position:relative">
+              <div style="font-size:2.5rem;margin-bottom:8px">⚡</div>
+              <div style="font-size:0.7rem;color:#fbbf24;letter-spacing:0.1em;text-transform:uppercase">Placeholder</div>
+            </div>
+          </div>
+          <div class="p-7">
+            <div class="flex items-start justify-between mb-3">
+              <span class="project-tag tag-yellow" data-editable>API / Backend</span>
+              <a href="#" class="text-gray-600 hover:text-white transition-colors" data-editable-href>
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              </a>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white mb-2" style="font-family:'Syne',sans-serif" data-editable>API / Backend [Placeholder]</h3>
+            <p class="text-gray-600 text-sm leading-relaxed" data-editable>API REST scalable avec authentification JWT et base de données temps réel.</p>
+            <div class="flex gap-2 mt-4 flex-wrap">
+              <span class="project-tag tag-yellow" data-editable>Express</span>
+              <span class="project-tag tag-green" data-editable>MongoDB</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider mx-12"></div>
+
+  <!-- ===== SKILLS ===== -->
+  <section id="skills" class="py-32 px-6 md:px-12">
+    <div class="max-w-7xl mx-auto">
+      <div class="reveal mb-16 text-center">
+        <div class="section-label mb-4">Stack Technique</div>
+        <h2 class="section-title">Les outils de mon arsenal.</h2>
+      </div>
+
+      <div class="reveal grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
+        <div class="skill-item" data-hover>
+          <div class="skill-icon">
+            <svg viewBox="0 0 24 24" fill="#61DAFB" width="40" height="40"><path d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38a2.167 2.167 0 0 0-1.098-.278zm-.005 1.09c.281.09.568.25.862.445-1.134 1.001-2.28 2.424-3.338 4.187C12.56 7.034 11.52 5.664 10.448 4.71c1.12-.734 2.238-1.152 3.162-1.157l.283.001zm-10.44 2.04c.272-.083.552-.126.844-.118-.984 1.073-1.935 2.55-2.778 4.348-.843-1.8-1.793-3.277-2.776-4.35.906-.63 2.053-.79 2.71.12zm10.55 8.695c-.61-.49-1.31-.99-2.09-1.5.65-2.23.65-4.46 0-6.69.78-.51 1.48-1.01 2.09-1.5 1.135 2.438 1.135 7.252 0 9.69zM12.004 6.56c.6.67 1.15 1.39 1.65 2.16-.55.09-1.1.13-1.65.13-.55 0-1.1-.04-1.65-.13.5-.77 1.05-1.49 1.65-2.16zM5.793 7.81c.61.49 1.31.99 2.09 1.5-.65 2.23-.65 4.46 0 6.69-.78.51-1.48 1.01-2.09 1.5-1.135-2.438-1.135-7.252 0-9.69zm6.21 9.44c-.6-.67-1.15-1.39-1.65-2.16.55-.09 1.1-.13 1.65-.13.55 0 1.1.04 1.65.13-.5.77-1.05 1.49-1.65 2.16zm6.22.94c-.273.084-.55.127-.845.12.984-1.073 1.935-2.55 2.778-4.348.843 1.8 1.793 3.277 2.776 4.35-.907.63-2.054.79-2.71-.122zm3.59-4.46c-.787-1.798-1.738-3.275-2.72-4.348.99 0 2.13.22 3.09.75-.22 1.23-.69 2.47-1.37 3.6zM4.186 13.81c-.68-1.13-1.15-2.37-1.37-3.6.96-.53 2.1-.75 3.09-.75-.98 1.073-1.932 2.55-2.72 4.35z"/></svg>
+          </div>
+          <div class="skill-name">React</div>
+        </div>
+        <div class="skill-item" data-hover>
+          <div class="skill-icon">
+            <svg viewBox="0 0 24 24" fill="#000000" width="40" height="40"><path d="M11.5725 0c-.1763 0-.3098.0013-.3584.0067-.0516.0053-.2159.021-.3636.0328-3.4088.3073-6.6017 2.1463-8.624 4.9728C1.1004 6.584.3802 8.3666.1082 10.255c-.0962.659-.108.8537-.108 1.7474.0001.8938.0118 1.0884.108 1.7476.6502 4.506 3.8591 8.2919 8.2438 9.6389.7930.2358 1.6216.3971 2.5666.4984.3438.0377 1.8146.0377 2.1584 0 1.5931-.1784 2.9324-.5459 4.2656-1.1652.2027-.0919.2440-.1174.2161-.1388-.0182-.0144-1.3952-1.8498-1.3952-1.8498l-.0053.0087c-.1494.2165-.3077.4267-.4744.6296-.5013.6037-1.0664 1.1049-1.6841 1.496-.6177.3911-1.3164.6607-2.0505.8013-.7341.1406-1.4879.1406-2.2219 0-.7341-.1406-1.4328-.4102-2.0505-.8013-.6177-.3911-1.1828-.8923-1.6841-1.496-.5013-.6037-.9006-1.2891-1.1804-2.0306-.2798-.7415-.4196-1.5263-.4196-2.3388 0-.8126.1398-1.5973.4196-2.3388.2798-.7415.6791-1.427 1.1804-2.0306.5013-.6037 1.0664-1.1049 1.6841-1.496.6177-.3911 1.3164-.6607 2.0505-.8013.7341-.1406 1.4879-.1406 2.2219 0 .7341.1406 1.4328.4102 2.0505.8013.6177.3911 1.1828.8923 1.6841 1.496.1666.2028.325.4127.4742.6289l1.3965-1.8486c-.0279-.0214-.0691.0466-.2718-.1454C20.022 4.9416 17.0569 3.1261 13.7451 2.6684c-.3398-.0472-.7017-.0721-1.0642-.0719C12.2979.0019 11.9127 0 11.5725 0z"/></svg>
+          </div>
+          <div class="skill-name">Next.js</div>
+        </div>
+        <div class="skill-item" data-hover>
+          <div class="skill-icon">
+            <svg viewBox="0 0 24 24" fill="#339933" width="40" height="40"><path d="M11.998,24c-0.321,0-0.641-0.084-0.922-0.247l-2.936-1.737c-0.438-0.245-0.224-0.332-0.08-0.383 c0.585-0.203,0.703-0.25,1.328-0.604c0.065-0.037,0.151-0.023,0.218,0.017l2.256,1.339c0.082,0.045,0.197,0.045,0.272,0l8.795-5.076 c0.082-0.047,0.134-0.141,0.134-0.238V6.921c0-0.099-0.053-0.192-0.137-0.242l-8.791-5.072c-0.082-0.047-0.19-0.047-0.271,0 L3.075,6.68C2.99,6.729,2.936,6.825,2.936,6.921v10.15c0,0.097,0.054,0.189,0.139,0.235l2.409,1.392 c1.307,0.654,2.108-0.116,2.108-0.89V7.787c0-0.142,0.114-0.253,0.256-0.253h1.115c0.139,0,0.255,0.112,0.255,0.253v10.021 c0,1.745-0.95,2.745-2.604,2.745c-0.508,0-0.909,0-2.026-0.551L1.28,18.675c-0.57-0.329-0.922-0.945-0.922-1.604V6.921 c0-0.659,0.353-1.275,0.922-1.603l8.795-5.082c0.557-0.315,1.296-0.315,1.848,0l8.794,5.082c0.570,0.329,0.924,0.944,0.924,1.603 v10.15c0,0.659-0.354,1.275-0.924,1.604l-8.794,5.078C12.643,23.916,12.324,24,11.998,24z"/></svg>
+          </div>
+          <div class="skill-name">Node.js</div>
+        </div>
+        <div class="skill-item" data-hover>
+          <div class="skill-icon" style="font-size:2rem">🎮</div>
+          <div class="skill-name">Discord.js</div>
+        </div>
+        <div class="skill-item" data-hover>
+          <div class="skill-icon">
+            <svg viewBox="0 0 24 24" fill="#06B6D4" width="40" height="40"><path d="M12.001,4.8c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 C13.666,10.618,15.027,12,18.001,12c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C16.337,6.182,14.976,4.8,12.001,4.8z M6.001,12c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 c1.177,1.194,2.538,2.576,5.512,2.576c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C10.337,13.382,8.976,12,6.001,12z"/></svg>
+          </div>
+          <div class="skill-name">Tailwind</div>
+        </div>
+        <div class="skill-item" data-hover>
+          <div class="skill-icon">
+            <svg viewBox="0 0 24 24" fill="#F7DF1E" width="40" height="40"><path d="M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.704-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.044z"/></svg>
+          </div>
+          <div class="skill-name">JavaScript</div>
+        </div>
+        <div class="skill-item" data-hover>
+          <div class="skill-icon">
+            <svg viewBox="0 0 24 24" fill="#3178C6" width="40" height="40"><path d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z"/></svg>
+          </div>
+          <div class="skill-name">TypeScript</div>
+        </div>
+        <div class="skill-item" data-hover>
+          <div class="skill-icon">
+            <svg viewBox="0 0 24 24" fill="#47A248" width="40" height="40"><path d="M17.193 9.555c-1.264-5.58-4.252-7.573-4.252-7.573s-.135.24-.169.37l.094.014c.12.037.247.08.368.13.12.05.235.113.346.185.085.056.165.12.243.189.2.18.375.384.52.616.05.08.09.165.132.25l.02.05c.19.45.24.948.18 1.43-.06.485-.267.95-.606 1.336a3.56 3.56 0 0 1-1.207.866 5.73 5.73 0 0 1-1.545.39 4.524 4.524 0 0 1-1.619-.1 3.44 3.44 0 0 1-1.366-.656 3.038 3.038 0 0 1-.843-1.142A2.794 2.794 0 0 1 8.87 3.42l.025-.08c.005-.015.007-.03.01-.046A2.38 2.38 0 0 1 9.66 2.3a5.26 5.26 0 0 1 1.87-.597c.47-.054.944-.054 1.413-.002.33.04.653.11.97.21.12.035.238.078.354.128.115.05.228.108.338.175.11.068.217.144.32.226.084.067.164.14.24.218l.06.066C16.028 3.28 17.73 6.174 17.193 9.555zm-2.5 2.45a1.95 1.95 0 0 0-.527.108 1.885 1.885 0 0 0-.428.21c-.13.093-.247.2-.35.317-.1.118-.188.247-.263.383a1.92 1.92 0 0 0-.162.46 2.2 2.2 0 0 0-.052.5 2.174 2.174 0 0 0 .126.74 1.95 1.95 0 0 0 .353.615 1.875 1.875 0 0 0 .544.42 1.84 1.84 0 0 0 .678.17 1.876 1.876 0 0 0 .698-.09 1.895 1.895 0 0 0 .618-.34 1.946 1.946 0 0 0 .44-.53 2.06 2.06 0 0 0 .218-.69 2.19 2.19 0 0 0-.01-.73 1.98 1.98 0 0 0-.228-.655 1.942 1.942 0 0 0-.42-.5 1.87 1.87 0 0 0-.566-.33 1.83 1.83 0 0 0-.67-.098l.001.02zm-4.13-.27a1.81 1.81 0 0 0-.562.12 1.772 1.772 0 0 0-.472.28 1.84 1.84 0 0 0-.35.42 1.92 1.92 0 0 0-.196.548 2.14 2.14 0 0 0-.02.592 2.07 2.07 0 0 0 .156.565 1.87 1.87 0 0 0 .327.479 1.8 1.8 0 0 0 .47.34 1.78 1.78 0 0 0 .562.164 1.82 1.82 0 0 0 .59-.036 1.85 1.85 0 0 0 .543-.246 1.9 1.9 0 0 0 .418-.435 2.02 2.02 0 0 0 .263-.584 2.19 2.19 0 0 0 .048-.627 2.08 2.08 0 0 0-.137-.59 1.93 1.93 0 0 0-.305-.49 1.83 1.83 0 0 0-.447-.357 1.78 1.78 0 0 0-.548-.17l-.01-.004c-.042-.003-.084-.003-.126-.003l-.004.033zM6.99 16.77c-.108 0-.216.007-.323.023a2.58 2.58 0 0 0-.613.183 2.515 2.515 0 0 0-.516.325 2.55 2.55 0 0 0-.402.457 2.585 2.585 0 0 0-.261.568 2.66 2.66 0 0 0-.09.628 2.7 2.7 0 0 0 .074.626 2.59 2.59 0 0 0 .243.566 2.52 2.52 0 0 0 .393.463 2.48 2.48 0 0 0 .514.334 2.45 2.45 0 0 0 .6.188c.108.02.217.03.326.028a2.44 2.44 0 0 0 .621-.088 2.49 2.49 0 0 0 .567-.257 2.54 2.54 0 0 0 .458-.407 2.59 2.59 0 0 0 .32-.53 2.66 2.66 0 0 0 .163-.623 2.7 2.7 0 0 0-.003-.636 2.59 2.59 0 0 0-.183-.596 2.52 2.52 0 0 0-.36-.498 2.47 2.47 0 0 0-.504-.377 2.44 2.44 0 0 0-.603-.22 2.48 2.48 0 0 0-.324-.029z"/></svg>
+          </div>
+          <div class="skill-name">MongoDB</div>
+        </div>
+        <div class="skill-item" data-hover>
+          <div class="skill-icon" style="font-size:2rem">🐘</div>
+          <div class="skill-name">PostgreSQL</div>
+        </div>
+        <div class="skill-item" data-hover>
+          <div class="skill-icon">
+            <svg viewBox="0 0 24 24" fill="#000000" width="40" height="40"><path d="M12 12L3 7.5v9L12 21l9-4.5v-9L12 12zm0-9L3 7.5 12 12l9-4.5L12 3z"/></svg>
+          </div>
+          <div class="skill-name">Vercel</div>
+        </div>
+        <div class="skill-item" data-hover>
+          <div class="skill-icon">
+            <svg viewBox="0 0 24 24" fill="#F05032" width="40" height="40"><path d="M23.546 10.93L13.067.452c-.604-.603-1.582-.603-2.188 0L8.708 2.627l2.76 2.76c.645-.215 1.379-.07 1.889.441.516.515.658 1.258.438 1.9l2.658 2.66c.645-.223 1.387-.078 1.9.435.721.72.721 1.884 0 2.604-.719.719-1.881.719-2.6 0-.539-.541-.674-1.337-.404-1.996L12.86 8.955v6.525c.176.086.342.203.488.348.713.721.713 1.883 0 2.6-.719.721-1.889.721-2.609 0-.719-.719-.719-1.879 0-2.598.182-.18.387-.316.605-.406V8.835c-.217-.091-.424-.222-.609-.406-.551-.553-.674-1.366-.369-2.038L7.233 3.699.534 10.398c-.605.607-.605 1.585 0 2.19l10.48 10.481c.604.604 1.582.604 2.186 0l10.347-10.347c.604-.603.604-1.58 0-2.187"/></svg>
+          </div>
+          <div class="skill-name">Git</div>
+        </div>
+        <div class="skill-item" data-hover>
+          <div class="skill-icon" style="font-size:2rem">🐳</div>
+          <div class="skill-name">Docker</div>
+        </div>
+        <div class="skill-item" data-hover>
+          <div class="skill-icon">
+            <svg viewBox="0 0 24 24" width="40" height="40" fill="#FF4154"><path d="M17.6 11.48 19.44 8h.06l1.84 3.48zm-3.67-1.24h3.35l-1.67-3.15zm-6.3 1.24H11l-1.67-3.15zm-3.67-1.24h3.35L5.64 7.09zm15.88.62L17.6 7.48a.5.5 0 0 0-.45-.28h-3.41a.5.5 0 0 0-.44.28l-2.28 4.3a.5.5 0 0 0 0 .46L13.3 16.5a.5.5 0 0 0 .45.28h3.41a.5.5 0 0 0 .44-.28l2.28-4.3a.5.5 0 0 0 0-.42zm-8.87 0L8.73 7.48a.5.5 0 0 0-.45-.28H4.87a.5.5 0 0 0-.44.28l-2.28 4.3a.5.5 0 0 0 0 .46l2.28 4.26a.5.5 0 0 0 .45.28h3.41a.5.5 0 0 0 .44-.28l2.28-4.3a.5.5 0 0 0 0-.42z"/></svg>
+          </div>
+          <div class="skill-name">Redis</div>
+        </div>
+        <div class="skill-item" data-hover>
+          <div class="skill-icon" style="font-size:2rem">⚡</div>
+          <div class="skill-name">WebSocket</div>
+        </div>
+        <div class="skill-item" data-hover>
+          <div class="skill-icon" style="font-size:2rem">🔐</div>
+          <div class="skill-name">OAuth2</div>
+        </div>
+        <div class="skill-item" data-hover>
+          <div class="skill-icon" style="font-size:2rem">🎯</div>
+          <div class="skill-name">[Placeholder]</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider mx-12"></div>
+
+  <!-- ===== EXPERIENCE ===== -->
+  <section id="experience" class="py-32 px-6 md:px-12">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid md:grid-cols-2 gap-16">
+
+        <div class="reveal">
+          <div class="section-label mb-4">Parcours</div>
+          <h2 class="section-title mb-12">Mon histoire.</h2>
+
+          <div class="space-y-10">
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-date" data-editable>2026 — Présent</div>
+              <div class="timeline-title mt-1" data-editable>Fondateur — NexusHub</div>
+              <div class="timeline-company" data-editable>Projet Indépendant</div>
+              <div class="timeline-desc" data-editable>Conception et développement d'une plateforme communautaire Discord avec OAuth2, stats en temps réel et bot intégré.</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-date" data-editable>2023 — 2025</div>
+              <div class="timeline-title mt-1" data-editable>Expérience</div>
+              <div class="timeline-company" data-editable> Projet</div>
+              <div class="timeline-desc" data-editable>Création d'api/bot sur discord.</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-date" data-editable>2022 — 2023</div>
+              <div class="timeline-title mt-1" data-editable>Formation / Début </div>
+              <div class="timeline-company" data-editable>Auto Formation avec Youtube</div>
+              <div class="timeline-desc" data-editable>Début de l'apprentissage du développement web et de la programmation.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Values / Facts -->
+        <div class="reveal space-y-4">
+          <div class="section-label mb-4">&nbsp;</div>
+          <h2 class="section-title mb-12 opacity-0 pointer-events-none select-none">.</h2>
+
+          <div class="about-card">
+            <div class="text-blue-400 text-2xl mb-3">🎯</div>
+            <div class="text-white font-semibold mb-1" style="font-family:'Syne',sans-serif" data-editable>Orienté résultats</div>
+            <div class="text-gray-600 text-sm" data-editable>Je code pour résoudre des vrais problèmes, pas juste pour coder.</div>
+          </div>
+          <div class="about-card">
+            <div class="text-indigo-400 text-2xl mb-3">🌐</div>
+            <div class="text-white font-semibold mb-1" style="font-family:'Syne',sans-serif" data-editable>Passionné de communautés</div>
+            <div class="text-gray-600 text-sm" data-editable>Discord, open-source, partage de connaissances — je crois en la force du collectif.</div>
+          </div>
+          <div class="about-card">
+            <div class="text-green-400 text-2xl mb-3">⚡</div>
+            <div class="text-white font-semibold mb-1" style="font-family:'Syne',sans-serif" data-editable>Apprenant continu</div>
+            <div class="text-gray-600 text-sm" data-editable>[Placeholder : une valeur qui te décrit bien]</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider mx-12"></div>
+
+  <!-- ===== CONTACT ===== -->
+  <section id="contact" class="py-32 px-6 md:px-12">
+    <div class="max-w-7xl mx-auto">
+      <div class="reveal text-center mb-16">
+        <div class="section-label mb-4">Contact</div>
+        <h2 class="section-title mb-4">Travaillons ensemble.</h2>
+        <p class="text-gray-500 max-w-lg mx-auto" data-editable>Tu as un projet ? Une idée ? Envie de rejoindre NexusHub ? Je suis toujours ouvert à de nouvelles opportunités.</p>
+      </div>
+
+      <div class="reveal grid md:grid-cols-2 gap-5 max-w-2xl mx-auto">
+        <a href="https://discord.gg/mm6DKK2jak" target="_blank" rel="noopener" class="contact-link" data-hover>
+          <div class="contact-icon" style="background:rgba(88,101,242,0.15);color:#818cf8">
+            <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.101 18.08.114 18.102.134 18.115a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+          </div>
+          <div>
+            <div class="text-white font-medium text-sm">Discord — NexusHub</div>
+            <div class="text-gray-600 text-xs mt-0.5" data-editable-href>discord.gg/mm6DKK2jak</div>
+          </div>
+        </a>
+
+        <a href="https://github.com/KobeStars" target="_blank" rel="noopener" class="contact-link" data-hover data-editable-href>
+          <div class="contact-icon" style="background:rgba(255,255,255,0.05);color:#888">
+            <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          </div>
+          <div>
+            <div class="text-white font-medium text-sm">GitHub</div>
+            <div class="text-gray-600 text-xs mt-0.5" data-editable>https://github.com/KobeStars</div>
+          </div>
+        </a>
+
+        <a href="" target="_blank" rel="noopener" class="contact-link" data-hover data-editable-href>
+          <div class="contact-icon" style="background:rgba(255,255,255,0.05);color:#888">
+            <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.736l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </div>
+          <div>
+            <div class="text-white font-medium text-sm">Twitter / X</div>
+            <div class="text-gray-600 text-xs mt-0.5" data-editable>aucun</div>
+          </div>
+        </a>
+
+        <a href="" target="_blank" rel="noopener" class="contact-link" data-hover data-editable-href>
+          <div class="contact-icon" style="background:rgba(10,102,194,0.15);color:#0A66C2">
+            <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          </div>
+          <div>
+            <div class="text-white font-medium text-sm">LinkedIn</div>
+            <div class="text-gray-600 text-xs mt-0.5" data-editable>aucun</div>
+          </div>
+        </a>
+
+        <a href="" class="contact-link md:col-span-2" data-hover data-editable-href>
+          <div class="contact-icon" style="background:rgba(79,142,247,0.12);color:#4F8EF7">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          </div>
+          <div>
+            <div class="text-white font-medium text-sm">Email</div>
+            <div class="text-gray-600 text-xs mt-0.5" data-editable>aucun</div>
+          </div>
+          <div class="ml-auto text-gray-700">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="py-12 px-6 md:px-12">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="font-display font-bold text-gray-600" style="font-family:'Syne',sans-serif">
+        ANK<span style="color:#4F8EF7">.</span>
+      </div>
+      <div class="text-gray-700 text-xs text-center" data-editable>
+        © 2024 ANK. All rights reserved. Built with ❤️ & ☕
+      </div>
+      <a href="https://discord.gg/mm6DKK2jak" target="_blank" rel="noopener" class="flex items-center gap-2 text-indigo-400 text-sm hover:text-indigo-300 transition-colors" data-hover>
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.101 18.08.114 18.102.134 18.115a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+        NexusHub
+      </a>
+    </div>
+  </footer>
+
+  <!-- ===== ADMIN MODAL ===== -->
+  <div id="admin-modal">
+    <div class="modal-backdrop" onclick="closeAdminModal()"></div>
+    <div class="modal-box">
+      <div class="flex items-center justify-between mb-6">
+        <div class="modal-title">⚙ Admin</div>
+        <button onclick="closeAdminModal()" class="text-gray-600 hover:text-white transition-colors">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-gray-600 text-sm mb-6">Entrez le mot de passe pour accéder au mode édition.</p>
+      <input type="password" id="admin-pass" class="modal-input" placeholder="Mot de passe" onkeydown="if(event.key==='Enter')adminLogin()" />
+      <div class="modal-error mt-2" id="admin-error">Mot de passe incorrect.</div>
+      <button onclick="adminLogin()" class="btn-primary w-full mt-5 justify-center">
+        Accéder au mode édition
+      </button>
+      <p class="text-gray-700 text-xs mt-4 text-center">Mot de passe par défaut : <code class="text-gray-500">ank2024</code></p>
+    </div>
+  </div>
+
+  <!-- ===== EDIT OVERLAY BAR ===== -->
+  <div id="edit-overlay">
+    <div class="modal-backdrop" style="pointer-events:none;background:transparent"></div>
+    <div class="edit-bar">
+      <div class="edit-badge">Mode Édition</div>
+      <div class="text-gray-600 text-xs hidden md:block">Cliquez sur un texte pour le modifier</div>
+      <div class="flex-1"></div>
+      <button onclick="saveEdits()" class="btn-primary text-xs" style="padding:8px 16px">
+        💾 Sauvegarder
+      </button>
+      <button onclick="exportJSON()" class="btn-ghost text-xs" style="padding:7px 16px">
+        📤 Exporter JSON
+      </button>
+      <button onclick="exitEditMode()" class="text-gray-600 hover:text-white transition-colors ml-2">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== SCRIPTS ===== -->
+  <script>
+    // ===================== LENIS SMOOTH SCROLL =====================
+    const lenis = new Lenis({ duration: 1.2, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+    function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+    gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+
+    // ===================== CURSOR =====================
+    const dot = document.getElementById('cursor-dot');
+    const ring = document.getElementById('cursor-ring');
+    let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX; mouseY = e.clientY;
+      gsap.to(dot, { x: mouseX, y: mouseY, duration: 0.05 });
+    });
+
+    function animateRing() {
+      ringX += (mouseX - ringX) * 0.12;
+      ringY += (mouseY - ringY) * 0.12;
+      ring.style.left = ringX + 'px';
+      ring.style.top = ringY + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    document.querySelectorAll('[data-hover], a, button, .skill-item, .project-card, .about-card, .contact-link').forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+    });
+
+    // ===================== NAVBAR SCROLL =====================
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 60) navbar.classList.add('scrolled');
+      else navbar.classList.remove('scrolled');
+    });
+
+    // ===================== GSAP ANIMATIONS =====================
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Hero entrance
+    gsap.timeline({ delay: 0.2 })
+      .fromTo('#hero-eyebrow', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' })
+      .fromTo('#hero-name', { opacity: 0, y: 60, skewX: -3 }, { opacity: 1, y: 0, skewX: 0, duration: 1, ease: 'power4.out' }, '-=0.3')
+      .fromTo('#hero-tagline', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, '-=0.4')
+      .fromTo('#hero-ctas', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, '-=0.3')
+      .fromTo('#scroll-hint', { opacity: 0 }, { opacity: 1, duration: 0.6 }, '-=0.1');
+
+    // Orb parallax
+    gsap.to('.orb-1', {
+      y: -80, scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 1.5 }
+    });
+    gsap.to('.orb-2', {
+      y: -60, scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 1.2 }
+    });
+
+    // Scroll Reveals
+    document.querySelectorAll('.reveal').forEach(el => {
+      gsap.to(el, {
+        opacity: 1, y: 0, duration: 0.8, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none none' }
+      });
+    });
+
+    // Skills stagger
+    gsap.from('.skill-item', {
+      opacity: 0, y: 20, scale: 0.9, stagger: 0.04, duration: 0.5, ease: 'power2.out',
+      scrollTrigger: { trigger: '#skills', start: 'top 80%' }
+    });
+
+    // NexusHub card special
+    gsap.from('#nexushub-card', {
+      opacity: 0, y: 40, duration: 1, ease: 'power3.out',
+      scrollTrigger: { trigger: '#nexushub-card', start: 'top 85%' }
+    });
+
+    // ===================== MOBILE MENU =====================
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('open');
+    }
+
+    // ===================== ADMIN / EDIT MODE =====================
+    // Simple hash function (not cryptographically secure — for client-side only)
+    function simpleHash(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        const char = str.charCodeAt(i);
+        hash = ((hash << 5) - hash) + char;
+        hash = hash & hash;
+      }
+      return hash.toString(36);
+    }
+
+    // Default password: "ank2024" — change the hash below after hashing your own password
+    const PASSWORD_HASH = simpleHash('OPadminNexusHub808090'); // = change 'ank2024' to your desired password
+
+    let editMode = false;
+
+    function openAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      modal.classList.add('open');
+      setTimeout(() => document.getElementById('admin-pass').focus(), 100);
+    }
+
+    function closeAdminModal() {
+      document.getElementById('admin-modal').classList.remove('open');
+      document.getElementById('admin-pass').value = '';
+      document.getElementById('admin-error').classList.remove('show');
+    }
+
+    function adminLogin() {
+      const pass = document.getElementById('admin-pass').value;
+      const inputHash = simpleHash(pass);
+      if (inputHash === PASSWORD_HASH) {
+        closeAdminModal();
+        enterEditMode();
+      } else {
+        const err = document.getElementById('admin-error');
+        err.classList.add('show');
+        const input = document.getElementById('admin-pass');
+        input.style.borderColor = '#fb7185';
+        setTimeout(() => { err.classList.remove('show'); input.style.borderColor = ''; }, 2500);
+      }
+    }
+
+    function enterEditMode() {
+      editMode = true;
+      document.getElementById('edit-overlay').classList.add('open');
+      document.querySelectorAll('[data-editable]').forEach(el => {
+        el.contentEditable = 'true';
+        el.style.cursor = 'text';
+      });
+      // Notify
+      showToast('Mode édition activé ! Cliquez sur les textes pour les modifier.');
+      loadSavedEdits();
+    }
+
+    function exitEditMode() {
+      editMode = false;
+      document.getElementById('edit-overlay').classList.remove('open');
+      document.querySelectorAll('[data-editable]').forEach(el => {
+        el.contentEditable = 'false';
+        el.style.cursor = '';
+      });
+      showToast('Mode édition désactivé.');
+    }
+
+    function saveEdits() {
+      const data = {};
+      document.querySelectorAll('[data-editable]').forEach((el, i) => {
+        data[`el_${i}`] = el.innerHTML;
+      });
+      localStorage.setItem('ank_portfolio_edits', JSON.stringify(data));
+      showToast('✅ Modifications sauvegardées !');
+    }
+
+    function loadSavedEdits() {
+      const saved = localStorage.getItem('ank_portfolio_edits');
+      if (!saved) return;
+      const data = JSON.parse(saved);
+      document.querySelectorAll('[data-editable]').forEach((el, i) => {
+        if (data[`el_${i}`] !== undefined) el.innerHTML = data[`el_${i}`];
+      });
+    }
+
+    function exportJSON() {
+      const data = {};
+      document.querySelectorAll('[data-editable]').forEach((el, i) => {
+        data[`el_${i}`] = el.innerHTML;
+      });
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'ank-portfolio-content.json';
+      a.click();
+      showToast('📤 JSON exporté !');
+    }
+
+    // Auto-load saved edits on page load
+    window.addEventListener('load', () => {
+      loadSavedEdits();
+    });
+
+    // ===================== TOAST =====================
+    function showToast(msg) {
+      const existing = document.getElementById('toast');
+      if (existing) existing.remove();
+      const toast = document.createElement('div');
+      toast.id = 'toast';
+      toast.style.cssText = `
+        position:fixed;top:80px;left:50%;transform:translateX(-50%);
+        background:rgba(17,17,17,0.95);border:1px solid #2a2a2a;
+        color:#e8e8e8;font-size:0.85rem;padding:12px 20px;border-radius:100px;
+        z-index:9999;backdrop-filter:blur(12px);
+        box-shadow:0 8px 32px rgba(0,0,0,0.4);
+        font-family:'DM Sans',sans-serif;
+        animation:toastIn 0.3s ease;
+        white-space:nowrap;
+      `;
+      toast.textContent = msg;
+      document.body.appendChild(toast);
+      const style = document.createElement('style');
+      style.textContent = '@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}';
+      document.head.appendChild(style);
+      setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    // ===================== SKILL ITEM HOVER CURSOR =====================
+    document.querySelectorAll('.skill-item, .project-card, .about-card, .contact-link, .nexus-featured').forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+    });
+
+    // ===================== SECTION ACTIVE NAV =====================
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(link => {
+            link.style.color = link.getAttribute('href') === '#' + entry.target.id ? '#fff' : '';
+          });
+        }
+      });
+    }, { threshold: 0.4 });
+    sections.forEach(s => observer.observe(s));
+
+    // ===================== PROJECT CARD TILT =====================
+    document.querySelectorAll('.project-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        gsap.to(card, { rotateY: x * 6, rotateX: -y * 6, duration: 0.4, ease: 'power2.out', transformPerspective: 1000 });
+      });
+      card.addEventListener('mouseleave', () => {
+        gsap.to(card, { rotateY: 0, rotateX: 0, duration: 0.6, ease: 'power2.out' });
+      });
+    });
+
+  </script>
+</body>
+</html>
